@@ -29,10 +29,10 @@ Repo admin settings → **Settings → Branches → Add branch protection rule**
 
 1. Require a pull request before merging
 2. Require approvals: **1** (increase when the team grows)
-3. Require review from Code Owners (after `CODEOWNERS` usernames are real)
+3. Require review from Code Owners (`@mythri-ojas` in `.github/CODEOWNERS`)
 4. Dismiss stale reviews when new commits are pushed
 5. Do not allow force pushes / deletions on `main`
 
 ## Updating CODEOWNERS
 
-Edit `.github/CODEOWNERS` and replace `@REPLACE_WITH_GITHUB_USERNAME` with real handles or `@org/team` names. Owners must have write access to this repository.
+Default owner is `@mythri-ojas`. Add more users or `@mythri-ojas/<team>` as the team grows. Owners must have write access to this repository.
