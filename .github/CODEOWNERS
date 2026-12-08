@@ -1,0 +1,16 @@
+# CODEOWNERS — auto-request reviewers on pull requests.
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+#
+# Uncomment and replace with real GitHub usernames or @mythri-ojas/<team>.
+# Owners must have write access to this repository.
+
+# Default reviewers for everything
+# *       @github-username
+
+# Domain ownership (optional)
+# /apps/enquiries/     @github-username
+# /apps/admissions/    @github-username
+# /apps/finance/       @github-username
+# /apps/accounts/      @github-username
+# /config/             @github-username
+# /.github/            @github-username
