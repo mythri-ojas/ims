@@ -7,7 +7,7 @@ services:
 
     buildCommand: bash build.sh
     startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
-    healthCheckPath: /accounts/login/
+    healthCheckPath: /health/
 
     envVars:
       - key: PYTHON_VERSION
@@ -22,12 +22,13 @@ services:
       - key: DJANGO_SECRET_KEY
         generateValue: true
 
-      # Set this manually in the Render dashboard to your Neon DATABASE_URL.
+      # Set this manually in the Render dashboard to your Neon DATABASE_URL
+      # (include sslmode=require). Never commit real credentials.
       - key: DATABASE_URL
         sync: false
 
       - key: DJANGO_ALLOWED_HOSTS
-        value: ojas-ims.onrender.com
+        value: ims.mythriojas.in,ojas-ims.onrender.com
 
       - key: DJANGO_CSRF_TRUSTED_ORIGINS
-        value: https://ojas-ims.onrender.com
+        value: https://ims.mythriojas.in,https://ojas-ims.onrender.com

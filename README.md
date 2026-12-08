@@ -236,9 +236,11 @@ gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | Render HTTPS origin |
 | `DJANGO_DEBUG` | `False` |
 
-`build.sh` does **not** run `migrate`. Apply migrations to the correct Neon database separately when needed.
+`build.sh` runs `migrate --noinput` and `collectstatic --noinput`. `DATABASE_URL` must be set on Render before the build.
 
 Render Free is for previews only. The filesystem is ephemeral and the service can sleep. Do not use it for live payments, receipts, or student document uploads.
+
+Full deployment steps (Render, Neon, GoDaddy custom domain `ims.mythriojas.in`): see [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md).
 
 ## Development workflow
 

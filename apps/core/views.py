@@ -1,7 +1,15 @@
 from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse
 from django.shortcuts import render
+from django.views.decorators.http import require_GET
 
 from apps.enquiries.models import Enquiry
+
+
+@require_GET
+def health(request):
+    """Unauthenticated liveness probe for Render (no DB access)."""
+    return HttpResponse("ok", content_type="text/plain", status=200)
 
 
 @login_required
