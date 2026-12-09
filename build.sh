@@ -13,3 +13,8 @@ python manage.py migrate --noinput
 
 # Collect static files for WhiteNoise
 python manage.py collectstatic --noinput
+
+
+DATABASE_URL="$DIRECT_DATABASE_URL" \
+    python manage.py migrate --noinput
+    
