@@ -1,46 +1,59 @@
-from django.core.exceptions import ImproperlyConfigured
+import os
+import dj_database_url
 
 from .base import *
 
-# Hard override — never allow DEBUG in production even if env is mis-set.
 DEBUG = False
 
-ALLOWED_HOSTS = env.list(
-    "DJANGO_ALLOWED_HOSTS",
-    default=[],
+SECRET_KEY = os.environ["SECRET_KEY"]
+
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get(
+        "ALLOWED_HOSTS", ""
+    ).split(",")
+    if host.strip()
+]
+
+RENDER_EXTERNAL_HOSTNAME = os.environ.get(
+    "RENDER_EXTERNAL_HOSTNAME"
 )
 
-CSRF_TRUSTED_ORIGINS = env.list(
-    "DJANGO_CSRF_TRUSTED_ORIGINS",
-    default=[],
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        "CSRF_TRUSTED_ORIGINS", ""
+    ).split(",")
+    if origin.strip()
+]
+
+DATABASES = {
+    "default": dj_database_url.parse(
+        os.environ["DATABASE_URL"],
+        conn_max_age=0,
+        ssl_require=True,
+    )
+}
+
+DATABASES["default"][
+    "DISABLE_SERVER_SIDE_CURSORS"
+] = True
+
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+SECURE_PROXY_SSL_HEADER = (
+    "HTTP_X_FORWARDED_PROTO",
+    "https",
 )
 
 SECURE_SSL_REDIRECT = True
-SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
+
 SECURE_CONTENT_TYPE_NOSNIFF = True
-SECURE_REFERRER_POLICY = "same-origin"
 X_FRAME_OPTIONS = "DENY"
-
-SECURE_HSTS_SECONDS = 31536000
-SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-SECURE_HSTS_PRELOAD = True
-
-# Neon PostgreSQL only — no SQLite fallback in production.
-_db = env.db("DATABASE_URL")
-_engine = _db.get("ENGINE", "")
-if "postgresql" not in _engine and "postgres" not in _engine:
-    raise ImproperlyConfigured(
-        "Production DATABASE_URL must use PostgreSQL (Neon). "
-        "SQLite and other engines are not allowed."
-    )
-
-_options = dict(_db.get("OPTIONS") or {})
-_options.setdefault("sslmode", "require")
-_db["OPTIONS"] = _options
-_db["CONN_MAX_AGE"] = env.int("DJANGO_CONN_MAX_AGE", default=60)
-
-DATABASES = {
-    "default": _db,
-}
