@@ -1,9 +1,10 @@
 services:
   - type: web
-    name: ojas-ims
+    name: ims
     runtime: python
     plan: free
     autoDeploy: true
+    region: singapore
 
     buildCommand: bash build.sh
     startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
@@ -22,13 +23,18 @@ services:
       - key: DJANGO_SECRET_KEY
         generateValue: true
 
-      # Set this manually in the Render dashboard to your Neon DATABASE_URL
-      # (include sslmode=require). Never commit real credentials.
+      # Set manually in Render (Neon URL with sslmode=require).
       - key: DATABASE_URL
         sync: false
 
+      # Optional Neon direct URL for migrations (non-pooled).
+      - key: DIRECT_DATABASE_URL
+        sync: false
+
+      # Update the onrender.com host if Render assigns a new URL.
+      # RENDER_EXTERNAL_HOSTNAME is also appended automatically at runtime.
       - key: DJANGO_ALLOWED_HOSTS
-        value: ims.mythriojas.in,ojas-ims.onrender.com
+        value: ims.mythriojas.in,ims-1-vo3i.onrender.com
 
       - key: DJANGO_CSRF_TRUSTED_ORIGINS
-        value: https://ims.mythriojas.in,https://ojas-ims.onrender.com
+        value: https://ims.mythriojas.in,https://ims-1-vo3i.onrender.com

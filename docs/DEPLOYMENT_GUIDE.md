@@ -32,18 +32,22 @@ Typical flow: `feature/*` → PR → `develop` → PR → `main`.
 
 ## Required environment variables
 
-Set these in the Render dashboard (never commit real values).
+Set these in the Render dashboard (never commit real values).  
+Templates: [`.env.example`](../.env.example) (local) and [`.env.production.example`](../.env.production.example) (Render).
 
 | Variable | Example / notes |
 | --- | --- |
 | `PYTHON_VERSION` | `3.13.9` |
 | `DJANGO_SETTINGS_MODULE` | `config.settings.production` |
-| `DJANGO_SECRET_KEY` | Strong random secret (Render can generate) |
-| `DJANGO_DEBUG` | `False` (production settings also hard-force `DEBUG = False`) |
+| `DJANGO_SECRET_KEY` | Strong random secret (alias: `SECRET_KEY`) |
+| `DJANGO_DEBUG` | `False` (production also hard-forces `DEBUG = False`) |
 | `DATABASE_URL` | Neon URL including `sslmode=require` |
-| `DJANGO_ALLOWED_HOSTS` | `ims.mythriojas.in,ojas-ims.onrender.com` |
-| `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://ims.mythriojas.in,https://ojas-ims.onrender.com` |
-| `DJANGO_CONN_MAX_AGE` | Optional; default `60` |
+| `DJANGO_ALLOWED_HOSTS` | `ims.mythriojas.in,<your-service>.onrender.com` (alias: `ALLOWED_HOSTS`) |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | matching `https://...` origins (alias: `CSRF_TRUSTED_ORIGINS`) |
+| `DIRECT_DATABASE_URL` | Optional Neon direct URL for `build.sh` migrate |
+| `DJANGO_CONN_MAX_AGE` | Optional; default `0` (safer with Neon pooler) |
+
+`RENDER_EXTERNAL_HOSTNAME` is injected by Render and appended to allowed hosts / CSRF origins automatically.
 
 Production settings reject non-PostgreSQL `DATABASE_URL` values. There is **no SQLite fallback** in production.
 
@@ -56,13 +60,13 @@ Production settings reject non-PostgreSQL `DATABASE_URL` values. There is **no S
 
 ## GoDaddy custom domain (`ims.mythriojas.in`)
 
-1. Deploy the service on Render and note the default host (Blueprint default: `ojas-ims.onrender.com`).
+1. Deploy the service on Render and note the default host (example: `ims-1-vo3i.onrender.com`).
 2. In Render → service → **Custom Domains**, add `ims.mythriojas.in` and follow Render’s DNS instructions.
 3. In GoDaddy DNS for `mythriojas.in`, create a **CNAME**:
    - Host: `ims`
-   - Points to: the Render target hostname (often `ojas-ims.onrender.com` or the value Render shows)
+   - Points to: the Render target hostname shown in the dashboard
 4. Wait for DNS propagation and Render TLS certificate issuance.
-5. Confirm `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS` include both the custom domain and the Render hostname during cutover.
+5. Confirm `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS` include the custom domain (Render hostname is also appended via `RENDER_EXTERNAL_HOSTNAME`).
 
 ## Static files (WhiteNoise)
 
