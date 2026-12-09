@@ -5,13 +5,21 @@ Shared Django settings for OjasIMS.
 from pathlib import Path
 
 import environ
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 env = environ.Env()
 environ.Env.read_env(BASE_DIR / ".env")
 
-SECRET_KEY = env("DJANGO_SECRET_KEY")
+# Prefer DJANGO_SECRET_KEY; SECRET_KEY accepted as a Render-friendly alias.
+SECRET_KEY = env.str("DJANGO_SECRET_KEY", default="") or env.str(
+    "SECRET_KEY", default=""
+)
+if not SECRET_KEY:
+    raise ImproperlyConfigured(
+        "Set DJANGO_SECRET_KEY (or SECRET_KEY) in the environment."
+    )
 
 DEBUG = env.bool("DJANGO_DEBUG", default=False)
 
